@@ -199,6 +199,27 @@ tr.sel{background:linear-gradient(90deg,rgba(46,230,168,.14),rgba(34,211,238,.05
 @media(max-width:640px){.logo{width:42px;height:42px;border-radius:12px}.brand{gap:12px}.ticket{border-radius:18px}}
 @media(prefers-reduced-motion:reduce){body::before,body::after,.logo,.ticker-track,.bar i::after,#mode::before{animation:none!important}}
 
+
+/* ===== colorful-elegant layer ===== */
+:root{--rose:#fb7185;--gold:#fbbf24}
+body{background:
+ radial-gradient(1000px 520px at 6% -12%,rgba(34,211,238,.22),transparent 60%),
+ radial-gradient(920px 560px at 98% -6%,rgba(167,139,250,.24),transparent 62%),
+ radial-gradient(820px 640px at 88% 108%,rgba(251,113,133,.13),transparent 60%),
+ radial-gradient(760px 620px at 12% 112%,rgba(46,230,168,.14),transparent 60%),var(--desk)}
+h2{background:linear-gradient(92deg,#fff,#a5f3fc 55%,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+.ticket h2{background:none;color:var(--paper-ink)}
+.counts .thin,.thin{color:#fb7185}.counts .ok,.ok{color:#fbbf24}.counts .deep,.deep{color:#2ee6a8}
+.bar i.thin{background:linear-gradient(90deg,#f43f5e,#fb7185)}.bar i.ok{background:linear-gradient(90deg,#f59e0b,#fbbf24)}.bar i.deep{background:linear-gradient(90deg,#10b981,#2ee6a8)}
+.up{color:#2ee6a8}.down{color:#fb7185}
+.panel{border-color:rgba(125,211,252,.20);box-shadow:0 24px 60px rgba(0,0,0,.42),0 0 0 1px rgba(167,139,250,.06),0 18px 50px rgba(34,211,238,.07),inset 0 1px 0 rgba(255,255,255,.07)}
+.ticket{box-shadow:0 28px 64px rgba(0,0,0,.5),0 0 54px rgba(251,191,36,.20),0 0 90px rgba(251,113,133,.10)}
+#mode.live{color:#2ee6a8;border-color:rgba(46,230,168,.55);background:rgba(46,230,168,.08)}
+.ticker{border-color:rgba(167,139,250,.22);box-shadow:0 10px 34px rgba(139,124,255,.10)}
+th{color:#8fb8d8}
+summary{color:#a5b4fc}
+a{color:#22d3ee}
+::selection{background:#8b7cff;color:#fff}
 </style></head><body>
 <header>
 <div class="brand"><svg class="logo" viewBox="0 0 64 64" role="img" aria-label="LongTail Risk Desk logo"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#2ee6a8"/><stop offset="1" stop-color="#ffb454"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="#0a1220"/><rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="none" stroke="url(#lg)" stroke-width="2.5" opacity=".9"/><path d="M12 18 C24 18 26 44 38 44 L52 44" fill="none" stroke="url(#lg)" stroke-width="5" stroke-linecap="round"/><path d="M12 30 C20 30 22 44 30 44" fill="none" stroke="#8b7cff" stroke-width="4" stroke-linecap="round" opacity=".85"/><circle cx="52" cy="44" r="4.5" fill="#ffb454"/><circle cx="12" cy="18" r="4" fill="#22d3ee"/></svg><div><h1>LongTail <span class="desk-word">Risk Desk</span></h1>
