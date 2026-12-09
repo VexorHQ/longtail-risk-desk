@@ -9,7 +9,7 @@ that states every denominator — risk as % of equity, stop as % price move,
 position as % of 24h volume — before any trade is placed.
 
 **Live app:** https://vexorhq.github.io/longtail-risk-desk/
-**Demo video (56s):** [docs/demo.mp4](docs/demo.mp4)
+**Demo video (30s):** [docs/demo.mp4](docs/demo.mp4)
 
 ![Desktop](docs/screenshot-desktop.png)
 ![Sizer](docs/screenshot-sizer.png)
