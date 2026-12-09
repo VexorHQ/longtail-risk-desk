@@ -92,9 +92,9 @@ tr.sel{background:var(--sel);box-shadow:inset 3px 0 0 var(--amber)}
 .asset strong{font-weight:650}
 .sym{color:var(--faint);font-size:12px}
 .up{color:var(--green)}.down{color:var(--red)}
-.liq{text-align:left;min-width:132px}
+.liq{text-align:left;min-width:108px}
 .liq .lab{font-size:12.5px;font-weight:650}
-.bar{display:block;height:5px;background:var(--line-soft);border-radius:3px;margin-top:4px;width:118px;overflow:hidden}
+.bar{display:block;height:5px;background:var(--line-soft);border-radius:3px;margin-top:4px;width:96px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:3px}
 .thin{color:var(--red)}.ok{color:var(--amber)}.deep{color:var(--green)}
 .bar i.thin{background:var(--red)}.bar i.ok{background:var(--amber)}.bar i.deep{background:var(--green)}
@@ -130,7 +130,7 @@ th.c7,td.c7,th.spark,td.spark,th.vm,td.vm{display:none}
 .asset{gap:7px}.asset img,.coin-fallback{width:22px;height:22px}
 .sym{display:none}
 td,th{padding:8px 4px}table{font-size:13px;table-layout:fixed}
-th:nth-child(1){width:29%}th:nth-child(2){width:19%}th:nth-child(3){width:16%}th.liq{width:36%}
+th:nth-child(1){width:24%}th:nth-child(2){width:22%}th:nth-child(3){width:16%}th.liq{width:29%}th:last-child{width:9%}.flags{display:none}td,th{font-size:12px}
 td{overflow:hidden;text-overflow:ellipsis}
 .panel{padding:16px 14px}.scroll{margin:6px -14px 0;padding:0 14px}
 .ticket{transform:none;animation-name:rise;padding:20px 16px}.tear{margin:16px -16px 0;padding:14px 16px 0}
@@ -252,7 +252,7 @@ a{color:#22d3ee}
 .pick .pname{display:flex;align-items:center;gap:9px;margin:6px 0 4px;font-family:"Space Grotesk",var(--font);font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pick .why{font-size:12.5px;color:var(--mut);line-height:1.55}
 .score{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-weight:700}
-.score i{width:44px;height:6px;border-radius:99px;background:rgba(148,184,220,.16);overflow:hidden;display:inline-block}
+.score i{width:30px;height:6px;border-radius:99px;background:rgba(148,184,220,.16);overflow:hidden;display:inline-block}
 .score i b{display:block;height:100%;border-radius:99px;background:var(--grad)}
 .score.hi{color:#2ee6a8}.score.mid{color:#fbbf24}.score.lo{color:#fb7185}
 .flags{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
@@ -298,7 +298,7 @@ a{color:#22d3ee}
 <section class="map-wrap" aria-labelledby="maph"><div class="panel map-panel">
 <div class="map-head"><h2 id="maph">Liquidity map</h2>
 <div class="map-legend"><span><i style="background:#fb7185"></i>thin &lt;3%</span><span><i style="background:#fbbf24"></i>workable 3–10%</span><span><i style="background:#2ee6a8"></i>deep &gt;10%</span><span>bubble = 24h volume · height = 24h move</span></div></div>
-<p class="note" style="margin:4px 0 2px">Every bubble is a live Solana-ecosystem market. Hover to inspect, click one to put it on the ticket.</p>
+<p class="note" style="margin:4px 0 2px">Each bubble is one of the top Solana-ecosystem markets by 24h volume (stablecoins excluded). Hover to inspect, click one to put it on the ticket. Moves beyond ±18% and liquidity over 100% are pinned to the edge.</p>
 <canvas id="liqmap" role="img" aria-label="Scatter map of assets by liquidity and 24 hour price move. Use the screener table below to select an asset with a keyboard."></canvas>
 <div class="map-tip" id="maptip"></div>
 <div class="pulse-lab"><span id="advLab"></span><span>market pulse · 24h</span><span id="decLab"></span></div>
@@ -360,13 +360,13 @@ const demo=[{id:'solana',name:'Solana',symbol:'sol',current_price:142.6,price_ch
 {id:'pyth-network',name:'Pyth Network',symbol:'pyth',current_price:.061,price_change_percentage_24h:-1.2,price_change_percentage_7d_in_currency:2.8,total_volume:2.1e7,market_cap:3.4e8,sparkline_in_7d:{price:[.058,.06,.059,.062,.061,.06,.061]}}];
 let data=demo,selected=demo[0],live=false;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money=n=>n>=1e9?'$'+(n/1e9).toFixed(2)+'B':n>=1e6?'$'+(n/1e6).toFixed(1)+'M':n>=1e3?'$'+(n/1e3).toFixed(1)+'K':'$'+(+n).toFixed(0);
-const fmt=n=>n>=1?'$'+n.toLocaleString(undefined,{maximumFractionDigits:2}):'$'+n.toFixed(4);
+const money=n=>{n=+n;if(!isFinite(n))return'—';return n>=1e9?'$'+(n/1e9).toFixed(2)+'B':n>=1e6?'$'+(n/1e6).toFixed(1)+'M':n>=1e3?'$'+(n/1e3).toFixed(1)+'K':'$'+n.toFixed(0)};
+const fmt=n=>{n=+n;if(!isFinite(n))return'—';if(n>=1)return'$'+n.toLocaleString(undefined,{maximumFractionDigits:2});if(n===0)return'$0';const d=Math.min(10,Math.max(4,Math.ceil(-Math.log10(Math.abs(n)))+3));return'$'+parseFloat(n.toFixed(d))};
 const pct=n=>(n==null||isNaN(n))?'—':(n>=0?'+':'')+n.toFixed(1)+'%';
 const liq=c=>c.total_volume/Math.max(c.market_cap,1);
-function liqLabel(c){const r=liq(c);return r<.03?['thin','thin']:r<.10?['workable','ok']:['deep','deep']}
-function spark(c){const p=c.sparkline_in_7d&&c.sparkline_in_7d.price;if(!p||p.length<2)return'—';
-const min=Math.min(...p),max=Math.max(...p),w=76,h=24,step=w/(p.length-1);
+function liqLabel(c){const r=liq(c);return r<.03?['thin','thin']:r<=.10?['workable','ok']:['deep','deep']}
+function spark(c){const p=(c.sparkline_in_7d&&c.sparkline_in_7d.price||[]).filter(v=>isFinite(v));if(p.length<2)return'—';
+const min=Math.min(...p),max=Math.max(...p),w=56,h=24,step=w/(p.length-1);
 const pts=p.map((v,i)=>(i*step).toFixed(1)+','+(h-2-(v-min)/Math.max(max-min,1e-12)*(h-4)).toFixed(1)).join(' ');
 return `<svg width="${w}" height="${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${p[p.length-1]>=p[0]?'#4cc38a':'#e06c52'}" stroke-width="1.6"/></svg>`}
 function coinIcon(c){const ch=esc(c.symbol.slice(0,1).toUpperCase());return c.image&&/^https:\/\//.test(c.image)?`<img src="${esc(c.image)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=coin-fallback>${ch}</span>'">`:`<span class="coin-fallback">${ch}</span>`}
@@ -384,7 +384,7 @@ const yMax=Math.min(18,Math.max(8,...moves.map(Math.abs))*1.15);
 const yOf=m=>padT+ph/2-(Math.max(-yMax,Math.min(yMax,m))/yMax)*(ph/2);
 /* zones */
 [[0,.03,'rgba(251,113,133,.055)'],[.03,.10,'rgba(251,191,36,.045)'],[.10,1,'rgba(46,230,168,.05)']].forEach(([a,b,col])=>{
-x.fillStyle=col;x.fillRect(xOf(a||.0005),padT,xOf(b)-xOf(a||.0005),ph)});
+x.fillStyle=col;const zx=xOf(a||.0005);x.fillRect(zx,padT,(b>=1?padL+pw:xOf(b))-zx,ph)});
 x.strokeStyle='rgba(148,184,220,.14)';x.setLineDash([4,5]);x.lineWidth=1;
 [.03,.10].forEach(r=>{x.beginPath();x.moveTo(xOf(r),padT);x.lineTo(xOf(r),padT+ph);x.stroke()});
 x.setLineDash([]);x.strokeStyle='rgba(148,184,220,.28)';
@@ -395,7 +395,7 @@ x.textAlign='right';x.fillText('+'+yMax.toFixed(0)+'%',padL-7,padT+10);
 x.fillText('0%',padL-7,yOf(0)+4);x.fillText('-'+yMax.toFixed(0)+'%',padL-7,padT+ph);
 const maxVol=Math.max(...data.map(c=>c.total_volume),1);
 const t=now||0,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-bubbles=data.map((c,i)=>{const[l,cls]=liqLabel(c);
+bubbles=data.filter(c=>c.price_change_percentage_24h!=null).map((c,i)=>{const[l,cls]=liqLabel(c);
 const bob=reduced?0:Math.sin(t/1400+i*1.7)*2.2;
 return{c,x:xOf(liq(c)),y:yOf(c.price_change_percentage_24h||0)+bob,
 r:5+15*Math.sqrt(c.total_volume/maxVol),cls}});
@@ -409,9 +409,9 @@ x.globalAlpha=sel||hov?1:.78;x.fill();x.globalAlpha=1;
 x.strokeStyle=sel?'#fff':'rgba(255,255,255,.28)';x.lineWidth=sel?2:1;x.stroke();
 if(b.r>11||sel||hov){x.fillStyle='#06121a';x.font='700 10px "Fira Sans",sans-serif';
 x.textAlign='center';x.fillText(b.c.symbol.toUpperCase().slice(0,5),b.x,b.y+3.5)}});
-const adv=data.filter(c=>(c.price_change_percentage_24h||0)>=0).length,dec=data.length-adv;
-$('advBar').style.width=(data.length?100*adv/data.length:50)+'%';
-$('decBar').style.width=(data.length?100*dec/data.length:50)+'%';
+const known=data.filter(c=>c.price_change_percentage_24h!=null);const adv=known.filter(c=>c.price_change_percentage_24h>0).length,dec=known.filter(c=>c.price_change_percentage_24h<0).length;
+$('advBar').style.width=(known.length?100*adv/known.length:50)+'%';
+$('decBar').style.width=(known.length?100*dec/known.length:50)+'%';
 $('advLab').textContent=adv+' rising';$('decLab').textContent=dec+' falling';
 if(!reduced&&!mapAnim){const loop=ts=>{mapAnim=requestAnimationFrame(loop);drawMap(ts)};
 mapAnim=requestAnimationFrame(loop)}}
@@ -423,7 +423,7 @@ function initMap(){const cv=$('liqmap'),tip=$('maptip');
 cv.addEventListener('pointermove',e=>{const b=mapPick(e);mapHover=b;
 if(b){const[l]=liqLabel(b.c);tip.innerHTML=`<b>${esc(b.c.name)}</b> ${esc(b.c.symbol.toUpperCase())}<br>${fmt(b.c.current_price)} · <span class="${(b.c.price_change_percentage_24h||0)>=0?'up':'down'}">${pct(b.c.price_change_percentage_24h)} 24h</span><br>liquidity ${(100*liq(b.c)).toFixed(1)}% (${l}) · vol ${money(b.c.total_volume)}`;
 const r=cv.getBoundingClientRect(),pr=cv.parentElement.getBoundingClientRect();
-tip.style.left=(r.left-pr.left+b.x)+'px';tip.style.top=(r.top-pr.top+b.y-b.r)+'px';tip.classList.add('on');
+tip.style.left=Math.min(pr.width-90,Math.max(90,r.left-pr.left+b.x))+'px';tip.style.top=Math.max(64,r.top-pr.top+b.y-b.r)+'px';tip.classList.add('on');
 cv.style.cursor='pointer'}else{tip.classList.remove('on');cv.style.cursor='crosshair'}
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)drawMap(0)});
 cv.addEventListener('pointerleave',()=>{mapHover=null;tip.classList.remove('on')});
@@ -437,8 +437,9 @@ const clamp01=v=>Math.min(1,Math.max(0,v));
 function scoreParts(c){
  const depth=50*clamp01((Math.log10(Math.max(liq(c),.001))+2)/2);          // 1%→0, 100%→50
  const scale=30*clamp01((Math.log10(Math.max(c.total_volume,1))-5)/4);     // $100K→0, $1B→30
- const move=Math.abs(c.price_change_percentage_24h||0), wk=Math.abs(c.price_change_percentage_7d_in_currency||0);
- const calm=20*clamp01(1-(move/25+wk/60)/2);                               // wild moves score less
+ const mv=c.price_change_percentage_24h,wkRaw=c.price_change_percentage_7d_in_currency;
+ const terms=[];if(mv!=null)terms.push(Math.abs(mv)/25);if(wkRaw!=null)terms.push(Math.abs(wkRaw)/60);
+ const calm=terms.length?20*clamp01(1-terms.reduce((a,b)=>a+b,0)/terms.length):10; // wild moves score less; unknown = neutral
  return{depth,scale,calm,total:Math.round(depth+scale+calm)}}
 const score=c=>scoreParts(c).total;
 const scoreCls=v=>v>=70?'hi':v>=45?'mid':'lo';
@@ -450,16 +451,17 @@ function flags(c){const f=[],r=liq(c),m=c.price_change_percentage_24h||0,w=c.pri
  if(c.total_volume>=5e7)f.push(['heavy volume','good']);
  return f}
 const presets=[
- {id:'all',label:'All assets',note:'Every Solana-ecosystem market CoinGecko returns, ranked by tradeability.',test:()=>true},
+ {id:'all',label:'All assets',note:'Top Solana-ecosystem markets by 24h volume from CoinGecko (stablecoins excluded), ranked by tradeability.',test:()=>true},
  {id:'exit',label:'Easiest exit',note:'Deep liquidity only (vol ÷ mcap over 10%) with at least $5M daily volume — exits should not move the price much.',test:c=>liq(c)>.10&&c.total_volume>=5e6},
  {id:'balanced',label:'Balanced long-tail',note:'Workable-or-deep liquidity, $50M–$5B market cap, at least $2M volume: real long-tail, still tradable.',test:c=>liq(c)>=.03&&c.market_cap>=5e7&&c.market_cap<=5e9&&c.total_volume>=2e6},
  {id:'momentum',label:'Momentum, liquid',note:'Up at least 3% in 24h and 7d, but only where liquidity is workable or deep — chasing without an exit is filtered out.',test:c=>(c.price_change_percentage_24h||0)>=3&&(c.price_change_percentage_7d_in_currency||0)>=3&&liq(c)>=.03},
- {id:'quiet',label:'Quiet accumulation',note:'Calm tape (24h move within ±3%) with workable-or-deep liquidity — for building a position without chasing.',test:c=>Math.abs(c.price_change_percentage_24h||0)<=3&&liq(c)>=.03},
+ {id:'quiet',label:'Quiet accumulation',note:'Calm tape (24h move within ±3%) with workable-or-deep liquidity — for building a position without chasing.',test:c=>c.price_change_percentage_24h!=null&&Math.abs(c.price_change_percentage_24h)<=3&&liq(c)>=.03},
  {id:'watch',label:'★ Watchlist',note:'Assets you starred. Stored in this browser only.',test:c=>watch.includes(c.id)}];
 let preset='all';
-let watch=[];try{watch=JSON.parse(localStorage.getItem('longtail-watch')||'[]')}catch{}
+let watch=[];try{const w=JSON.parse(localStorage.getItem('longtail-watch')||'[]');if(Array.isArray(w))watch=w.filter(x=>typeof x==='string').slice(-4)}catch{}
+const store=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 function ticketSize(){const e=+$('equity').value,r=+$('risk').value,st=+$('stop').value,f=+$('fee').value,cap=+$('cap').value;
- if(!(e>0&&r>0&&st>0))return 0;return Math.min(e*r/100/((st+f)/100),e*cap/100)}
+ if(!(e>0&&r>0&&r<=100&&st>0&&st<100&&f>=0&&f<100&&cap>0&&cap<=100))return 0;return Math.min(e*r/100/((st+f)/100),e*cap/100)}
 function fit(c){const size=ticketSize();if(!size)return['',''];
  const share=100*size/Math.max(c.total_volume,1);
  return share<=.1?['fits your ticket','ok']:share<=1?['tight for your ticket','tight']:['too big for volume','big']}
@@ -490,56 +492,68 @@ function renderCompare(){const box=$('compare');const rows=watch.map(id=>data.fi
  ${line('Market cap',c=>`<td>${money(c.market_cap)}</td>`)}
  ${line('Your ticket vs volume',c=>{const[ft,fc]=fit(c);return `<td class="fit ${fc}">${ft||'—'}</td>`})}
  </tbody></table></div><p class="note">Highest score = easiest to enter and exit. It says nothing about which price goes up.</p>`;
- $('cmpClear').onclick=()=>{watch=[];localStorage.setItem('longtail-watch','[]');view()}}
+ $('cmpClear').onclick=()=>{watch=[];store('longtail-watch','[]');view()}}
 function pickAsset(id,scroll){const c=data.find(x=>x.id===id);if(!c)return;selected=c;
  $('sel').textContent=`${selected.name} (${selected.symbol.toUpperCase()})`;view();calc();
  if(scroll)document.querySelector('.ticket').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})}
 
-function view(){const ptest=(presets.find(p=>p.id===preset)||presets[0]).test;
-let list=data.filter(c=>ptest(c)&&(c.name+' '+c.symbol).toLowerCase().includes($('q').value.trim().toLowerCase()));
+function currentList(){const ptest=(presets.find(p=>p.id===preset)||presets[0]).test;
+return data.filter(c=>ptest(c)&&(c.name+' '+c.symbol).toLowerCase().includes($('q').value.trim().toLowerCase()))}
+function view(){let list=currentList();
 const s=$('sort').value;
 list.sort((a,b)=>s==='score'?score(b)-score(a):s==='thin'?liq(a)-liq(b):s==='move'?Math.abs(b.price_change_percentage_24h||0)-Math.abs(a.price_change_percentage_24h||0):s==='mcap'?b.market_cap-a.market_cap:b.total_volume-a.total_volume);
 $('rows').innerHTML=list.map(c=>{const[l,cls]=liqLabel(c);const r=100*liq(c);const w=Math.max(4,Math.min(100,Math.log10(1+r)/Math.log10(101)*100));
-return `<tr style="--i:${list.indexOf(c)}" data-id="${esc(c.id)}" class="${c.id===selected.id?'sel':''}" tabindex="0" aria-selected="${c.id===selected.id}" aria-label="${esc(c.name)}"><td><span class="asset">${coinIcon(c)}<span><strong>${esc(c.name)}</strong> <span class="sym">${esc(c.symbol.toUpperCase())}</span><span class="flags">${flags(c).map(([t,cl])=>`<span class="flag ${cl}">${t}</span>`).join('')}</span></span></span></td><td>${fmt(c.current_price)}</td><td class="${(c.price_change_percentage_24h||0)>=0?'up':'down'}">${pct(c.price_change_percentage_24h)}</td><td class="c7 ${(c.price_change_percentage_7d_in_currency||0)>=0?'up':'down'}">${pct(c.price_change_percentage_7d_in_currency)}</td><td class="vm">${money(c.total_volume)}</td><td class="vm">${money(c.market_cap)}</td><td class="liq"><span class="lab ${cls}">${l} · ${r.toFixed(1)}%</span><span class="bar"><i class="${cls}" style="width:${w.toFixed(0)}%"></i></span></td><td class="scorecol"><span class="score ${scoreCls(score(c))}" title="Depth ${scoreParts(c).depth.toFixed(0)}/50, volume ${scoreParts(c).scale.toFixed(0)}/30, calm ${scoreParts(c).calm.toFixed(0)}/20">${score(c)}<i><b style="width:${score(c)}%"></b></i></span></td><td class="spark">${spark(c)}</td><td><button class="star ${watch.includes(c.id)?'on':''}" data-star="${esc(c.id)}" aria-label="Star ${esc(c.name)} for compare" aria-pressed="${watch.includes(c.id)}">${watch.includes(c.id)?'★':'☆'}</button></td></tr>`}).join('')||'<tr><td colspan="10">No assets match this preset and filter. Try All assets.</td></tr>';
+return `<tr style="--i:${list.indexOf(c)}" data-id="${esc(c.id)}" class="${c.id===selected.id?'sel':''}" tabindex="0" aria-label="${esc(c.name)}"><td><span class="asset">${coinIcon(c)}<span><strong>${esc(c.name)}</strong> <span class="sym">${esc(c.symbol.toUpperCase())}</span><span class="flags">${flags(c).map(([t,cl])=>`<span class="flag ${cl}">${t}</span>`).join('')}</span></span></span></td><td>${fmt(c.current_price)}</td><td class="${(c.price_change_percentage_24h||0)>=0?'up':'down'}">${pct(c.price_change_percentage_24h)}</td><td class="c7 ${(c.price_change_percentage_7d_in_currency||0)>=0?'up':'down'}">${pct(c.price_change_percentage_7d_in_currency)}</td><td class="vm">${money(c.total_volume)}</td><td class="vm">${money(c.market_cap)}</td><td class="liq"><span class="lab ${cls}">${l} · ${r.toFixed(1)}%</span><span class="bar"><i class="${cls}" style="width:${w.toFixed(0)}%"></i></span></td><td class="scorecol"><span class="score ${scoreCls(score(c))}" title="Depth ${scoreParts(c).depth.toFixed(0)}/50, volume ${scoreParts(c).scale.toFixed(0)}/30, calm ${scoreParts(c).calm.toFixed(0)}/20">${score(c)}<i><b style="width:${score(c)}%"></b></i></span></td><td class="spark">${spark(c)}</td><td><button class="star ${watch.includes(c.id)?'on':''}" data-star="${esc(c.id)}" aria-label="Star ${esc(c.name)} for compare" aria-pressed="${watch.includes(c.id)}">${watch.includes(c.id)?'★':'☆'}</button></td></tr>`}).join('')||'<tr><td colspan="10">No assets match this preset and filter. Try All assets.</td></tr>';
 const cnt={thin:0,workable:0,deep:0};data.forEach(c=>cnt[liqLabel(c)[0]]++);
 $('counts').innerHTML=`<b class="thin">${cnt.thin}</b> thin · <b class="ok">${cnt.workable}</b> workable · <b class="deep">${cnt.deep}</b> deep`;
 const tick=data.slice(0,14).map(c=>`<span><b>${esc(c.symbol.toUpperCase())}</b> ${fmt(c.current_price)} <span class="${(c.price_change_percentage_24h||0)>=0?'up':'down'}">${pct(c.price_change_percentage_24h)}</span></span>`).join('');$('ticker').innerHTML=tick+tick;
 document.querySelectorAll('tr[data-id]').forEach(tr=>{const pick=()=>{selected=data.find(c=>c.id===tr.dataset.id);$('sel').textContent=`${selected.name} (${selected.symbol.toUpperCase()})`;view();calc()};
-tr.onclick=e=>{if(e.target.closest('[data-star]'))return;pick()};tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}}});
+tr.onclick=e=>{if(e.target.closest('[data-star]'))return;pick()};tr.onkeydown=e=>{if(e.target.closest('button'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}}});
 document.querySelectorAll('[data-star]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.star;
-watch=watch.includes(id)?watch.filter(x=>x!==id):[...watch,id].slice(-4);
-localStorage.setItem('longtail-watch',JSON.stringify(watch));view()});
+if(!watch.includes(id)&&watch.length>=4){$('status').textContent='Compare holds up to 4 assets — unstar one first.';return}
+watch=watch.includes(id)?watch.filter(x=>x!==id):[...watch,id];
+store('longtail-watch',JSON.stringify(watch));view()});
 renderPresets();renderShortlist(list);renderCompare();drawMap(performance.now())}
 function renderStats(){const c=selected;const range=(c.high_24h&&c.low_24h)?`24h range <b>${fmt(c.low_24h)}–${fmt(c.high_24h)}</b>`:'';
-$('stats').innerHTML=`${c.market_cap_rank?`Rank <b>#${c.market_cap_rank}</b> · `:''}24h volume <b>${money(c.total_volume)}</b> · market cap <b>${money(c.market_cap)}</b>${range?' · '+range:''}${c.ath_change_percentage!=null?` · <b>${c.ath_change_percentage.toFixed(1)}%</b> from ATH`:''}${c.last_updated?`<br>CoinGecko updated ${new Date(c.last_updated).toLocaleTimeString()}`:''}`}
+$('stats').innerHTML=`${c.market_cap_rank?`Rank <b>#${c.market_cap_rank}</b> · `:''}24h volume <b>${money(c.total_volume)}</b> · market cap <b>${money(c.market_cap)}</b>${range?' · '+range:''}${c.ath_change_percentage!=null?` · <b>${c.ath_change_percentage.toFixed(1)}%</b> from ATH`:''}${c.last_updated?`<br>CoinGecko updated ${new Date(c.last_updated).toLocaleString()}`:''}`}
 function calc(){renderStats();const e=+$('equity').value,r=+$('risk').value,s=+$('stop').value,f=+$('fee').value,cap=+$('cap').value;
 if(!(e>0&&r>0&&r<=100&&s>0&&s<100&&f>=0&&f<100&&cap>0&&cap<=100)){$('out').textContent='Check the ticket: equity above $0, risk and cap at most 100% of equity, stop under a 100% price move.';return null}
 const riskUsd=e*r/100;let size=riskUsd/((s+f)/100);const capUsd=e*cap/100,capped=size>capUsd;if(capped)size=capUsd;
 const units=size/selected.current_price,stopPrice=selected.current_price*(1-s/100);
 const volShare=100*size/Math.max(selected.total_volume,1);
 const lossAtStop=size*(s+f)/100;
-$('out').innerHTML=`<span class="big pop">$${size.toFixed(2)}</span><span class="units">${units.toFixed(4)} ${selected.symbol.toUpperCase()}</span><br>
+$('out').innerHTML=`<span class="big pop">$${size.toFixed(2)}</span><span class="units">${units>=1?units.toLocaleString(undefined,{maximumFractionDigits:4}):units.toPrecision(4)} ${selected.symbol.toUpperCase()}</span><br>
 Stop price ${fmt(stopPrice)} (${s}% below entry). Stop-out ≈ <strong>-$${lossAtStop.toFixed(2)}</strong> = ${(100*lossAtStop/e).toFixed(2)}% of equity, on a ${s}% price move plus ${f}% fees/slippage.<br>
 Position is ${volShare<0.01?volShare.toFixed(4):volShare.toFixed(2)}% of 24h volume${volShare>1?' — <span class="warn">over 1% of daily volume: expect slippage on exit</span>':''}.
 ${capped?`<br><span class="warn">Capped at ${cap}% of equity</span> — uncapped size would risk more than the cap allows.`:''}<br>
 If price falls 10% past entry: <strong>-$${(size*.10).toFixed(2)}</strong> (${(100*size*.10/e).toFixed(2)}% of equity). At -25%: <strong>-$${(size*.25).toFixed(2)}</strong> (${(100*size*.25/e).toFixed(2)}% of equity), before fees.<br>
 Exit at 1% of daily volume takes ≈ ${(size/(.01*Math.max(selected.total_volume,1))).toFixed(2)} day(s) of that budget.`;
 return{asset:selected.symbol.toUpperCase(),price:selected.current_price,size:+size.toFixed(2),units:+units.toFixed(6),stopPct:s,feePct:f,riskPctEquity:+(100*lossAtStop/e).toFixed(3),volSharePct:+volShare.toFixed(4),liquidity:liqLabel(selected)[0],source:live?'coingecko-live':'demo',at:new Date().toISOString()}}
+const stableSym=new Set(['usdt','usdc','usd1','usds','usdg','pyusd','usde','usdgo','reusd','fdusd','tusd','usdd','dai','frax','lusd','gusd','busd','eurc','eurcv','sofid','usdy','usdm','srusd','usdl']);
+const isStable=c=>stableSym.has(String(c.symbol||'').toLowerCase())||/usd|dai/.test(String(c.symbol||'').toLowerCase())||/\b(usd|dai|euro coin|eurc)\b/i.test(String(c.name||''));
+function normalize(raw){return (Array.isArray(raw)?raw:[]).map(c=>({...c,id:String(c.id||''),name:String(c.name||c.symbol||'Unknown'),symbol:String(c.symbol||'?'),
+current_price:+c.current_price,total_volume:Math.max(0,+c.total_volume||0),market_cap:+c.market_cap,
+price_change_percentage_24h:c.price_change_percentage_24h!=null&&isFinite(+c.price_change_percentage_24h)?+c.price_change_percentage_24h:null,
+price_change_percentage_7d_in_currency:c.price_change_percentage_7d_in_currency!=null&&isFinite(+c.price_change_percentage_7d_in_currency)?+c.price_change_percentage_7d_in_currency:null}))
+.filter(c=>c.id&&!isStable(c)&&c.current_price>0&&c.market_cap>0)}
 async function fetchMarkets(k){const q='coins/markets?vs_currency=usd&category=solana-ecosystem&order=volume_desc&per_page=50&page=1&sparkline=true&price_change_percentage=24h,7d';
 const tries=k?[['https://api.coingecko.com/api/v3/'+q,{'x-cg-demo-api-key':k}],['https://pro-api.coingecko.com/api/v3/'+q,{'x-cg-pro-api-key':k}]]:[['https://api.coingecko.com/api/v3/'+q,{}]];
-let last;for(const[url,headers]of tries){try{const res=await fetch(url,{headers});if(!res.ok)throw new Error('HTTP '+res.status);return await res.json()}catch(e){last=e}}throw last}
-async function load(){ $('status').textContent='Loading live markets…';const k=$('key').value.trim();
-try{const raw=await fetchMarkets(k);
-const clean=(raw||[]).filter(c=>!/usd|dai/.test(c.symbol.toLowerCase())&&c.current_price>0&&c.market_cap>0);
+let last;for(const[url,headers]of tries){try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),15000);
+const res=await fetch(url,{headers,signal:ctl.signal});clearTimeout(to);if(!res.ok)throw new Error('HTTP '+res.status);return await res.json()}catch(e){last=e&&e.name==='AbortError'?new Error('timed out after 15s'):e}}throw last}
+let loadSeq=0;
+async function load(){const seq=++loadSeq;$('status').textContent='Loading live markets…';const k=$('key').value.trim();
+try{const raw=await fetchMarkets(k);if(seq!==loadSeq)return;
+const clean=normalize(raw);
 if(!clean.length)throw new Error('empty response');
-data=clean;selected=data.find(c=>c.id==='solana')||data[0];live=true;
-try{localStorage.setItem('longtail-cache',JSON.stringify({at:Date.now(),rows:clean}))}catch{}
+const keepId=selected&&selected.id;data=clean;selected=data.find(c=>c.id===keepId)||data.find(c=>c.id==='solana')||data[0];live=true;
+store('longtail-cache',JSON.stringify({at:Date.now(),rows:clean}));
 $('sel').textContent=`${selected.name} (${selected.symbol.toUpperCase()})`;
 $('mode').textContent='live CoinGecko data';$('mode').className='live';
 $('status').textContent=`${data.length} Solana-ecosystem markets loaded ${new Date().toLocaleTimeString()}. Data by Coingecko API.`;
 view();calc();
-}catch(err){live=false;let cached=null;try{cached=JSON.parse(localStorage.getItem('longtail-cache')||'null')}catch{}
-if(cached&&cached.rows&&cached.rows.length){data=cached.rows;selected=data.find(c=>c.id==='solana')||data[0];
+}catch(err){if(seq!==loadSeq)return;live=false;let cached=null;try{cached=JSON.parse(localStorage.getItem('longtail-cache')||'null')}catch{}
+const cachedRows=cached?normalize(cached.rows):[];
+if(cachedRows.length){data=cachedRows;selected=data.find(c=>c.id===(selected&&selected.id))||data.find(c=>c.id==='solana')||data[0];
 $('sel').textContent=`${selected.name} (${selected.symbol.toUpperCase()})`;
 $('mode').textContent='cached CoinGecko data (stale)';$('mode').className='';
 $('status').textContent='Live load failed ('+err.message+'). Showing cached CoinGecko rows from '+new Date(cached.at).toLocaleString()+' — prices may be stale. Data by Coingecko API.';
@@ -547,21 +561,21 @@ $('status').textContent='Live load failed ('+err.message+'). Showing cached Coin
 $('status').textContent='Live load failed ('+err.message+'). Showing labelled demo rows — check the key or rate limit, then reload. Data by Coingecko API.';}
 view();calc()}}
 $('load').onclick=load;$('q').oninput=view;$('sort').onchange=view;
-['equity','risk','stop','fee','cap'].forEach(id=>$(id).oninput=()=>{calc();renderShortlist(data.filter((presets.find(p=>p.id===preset)||presets[0]).test));renderCompare()});
+['equity','risk','stop','fee','cap'].forEach(id=>$(id).oninput=()=>{calc();renderShortlist(currentList());renderCompare()});
 const logKey='longtail-decisions';
-const readLog=()=>{try{return JSON.parse(localStorage.getItem(logKey)||'[]')}catch{return[]}};
-function renderLog(){const l=readLog();$('log').innerHTML=l.length?l.slice().reverse().map(x=>`<li><strong>${x.asset}</strong> $${x.size} @ ${fmt(x.price)} · stop ${x.stopPct}% · risk ${x.riskPctEquity}% of equity · ${x.liquidity} liquidity · ${x.source}<br><span class="note">${new Date(x.at).toLocaleString()}</span></li>`).join(''):'<li class="note">No decisions logged yet.</li>'}
-$('logBtn').onclick=()=>{const d=calc();if(!d)return;const l=readLog();l.push(d);localStorage.setItem(logKey,JSON.stringify(l));renderLog()};
-$('clearBtn').onclick=()=>{localStorage.removeItem(logKey);renderLog()};
+const readLog=()=>{try{const l=JSON.parse(localStorage.getItem(logKey)||'[]');return Array.isArray(l)?l.filter(x=>x&&typeof x==='object'):[]}catch{return[]}};
+function renderLog(){const l=readLog();$('log').innerHTML=l.length?l.slice().reverse().map(x=>`<li><strong>${esc(x.asset)}</strong> $${esc(x.size)} @ ${fmt(x.price)} · stop ${esc(x.stopPct)}% · risk ${esc(x.riskPctEquity)}% of equity · ${esc(x.liquidity)} liquidity · ${esc(x.source)}<br><span class="note">${esc(new Date(x.at).toLocaleString())}</span></li>`).join(''):'<li class="note">No decisions logged yet.</li>'}
+$('logBtn').onclick=()=>{const d=calc();if(!d)return;const l=readLog();l.push(d);store(logKey,JSON.stringify(l));renderLog()};
+$('clearBtn').onclick=()=>{try{localStorage.removeItem(logKey)}catch{}renderLog()};
 $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(readLog(),null,2)],{type:'application/json'});
-const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='longtail-decisions.json';a.click();URL.revokeObjectURL(a.href)};
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='longtail-decisions.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 $('wallet').onclick=async()=>{if(!window.solana){$('walletOut').textContent='No Solana wallet found in this browser (install Phantom or Solflare). The screener and sizer still work.';return}
 try{const r=await window.solana.connect();const pk=r.publicKey.toString();
 $('walletOut').textContent='Connected read-only: '+pk.slice(0,4)+'…'+pk.slice(-4)+' · reading SOL balance…';
 let sol=null;for(const rpc of['https://api.mainnet-beta.solana.com','https://solana-rpc.publicnode.com']){try{
 const res=await fetch(rpc,{method:'POST',headers:{'Content-Type':'application/json'},
 body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getBalance',params:[pk]})});
-const j=await res.json();if(j&&j.result){sol=j.result.value/1e9;break}}catch{}}
+const j=await res.json();if(j&&j.result&&isFinite(j.result.value)){sol=j.result.value/1e9;break}}catch{}}
 const solRow=data.find(c=>c.id==='solana');const usd=(sol!=null&&solRow)?' (≈ $'+(sol*solRow.current_price).toFixed(2)+' at the screener SOL price)':'';
 $('walletOut').textContent='Connected read-only: '+pk.slice(0,4)+'…'+pk.slice(-4)+(sol==null?' · balance read failed on both public RPCs':' · '+sol.toFixed(4)+' SOL'+usd);
 }catch(e){$('walletOut').textContent='Wallet connection declined or balance read failed. Nothing was signed.'}};
