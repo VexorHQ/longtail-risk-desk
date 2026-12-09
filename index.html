@@ -2,60 +2,85 @@
 <title>LongTail Risk Desk — size Solana positions by liquidity</title>
 <meta name="description" content="Live Solana-ecosystem screener and position sizer. Data by Coingecko API.">
 <style>
-:root{--ink:#14201c;--paper:#eef0e9;--card:#fbfcf7;--line:#c4cabb;--green:#14684c;--red:#a83a26;--amber:#96690d;--teal:#0d3b34}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{background:var(--teal);color:#eef3ec;padding:30px 5vw 22px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
-h1{font-size:clamp(32px,5vw,56px);margin:0;line-height:1.02;letter-spacing:-.02em}h1 span{color:#8fd6b4}
-.sub{max-width:640px;margin:10px 0 0;color:#cfe0d4}.badge{display:inline-block;border:1px solid #8fd6b4;color:#c9ecd8;padding:2px 10px;border-radius:999px;font-size:13px}
-main{padding:22px 5vw 36px;display:grid;grid-template-columns:1.55fr 1fr;gap:20px;align-items:start}
-@media(max-width:900px){main{grid-template-columns:1fr}.row{grid-template-columns:1fr}}main>*{min-width:0}section{min-width:0}
-section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
-h2{margin:0 0 6px;font-size:21px;letter-spacing:-.01em}.note{font-size:13px;color:#55604f}
-table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
-th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
-tbody tr{cursor:pointer}tbody tr:hover{background:#eef4e6}tr.sel{background:#e2efdb}.up{color:var(--green)}.down{color:var(--red)}
-.pill{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid}.thin{color:var(--red)}.ok{color:var(--amber)}.deep{color:var(--green)}
-label{display:block;margin:12px 0 4px;font-size:14px;font-weight:600}
-input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;background:#fff;font:inherit}
+:root{--ink:#18222f;--mut:#5a6572;--bg:#dde1e4;--sheet:#f7f8f7;--line:#b9c0c6;--rule:#8d979f;--red:#b03a22;--amber:#8a5d07;--green:#1d6b45;--sel:#e8e2c8;--ticket:#fffdf4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.mast{background:var(--ink);color:#eef1f3;padding:14px 4vw;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+h1{font-size:24px;margin:0;letter-spacing:-.01em;font-weight:750}h1 .thin-word{font-weight:400;color:#aeb9c2}
+.tag{margin:2px 0 0;color:#c3ccd3;font-size:13.5px;max-width:620px}
+.mast-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#mode{font-size:12.5px;color:#c3ccd3;border:1px solid #46525e;padding:3px 9px;border-radius:2px}
+#mode.live{color:#9fd8b6;border-color:#2f5b43}
+main{padding:18px 4vw 30px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:18px;align-items:start;max-width:1440px;margin:0 auto}
+@media(max-width:920px){main{grid-template-columns:minmax(0,1fr)}}main>*{min-width:0}
+.sheet{background:var(--sheet);border:1px solid var(--rule);box-shadow:3px 3px 0 rgba(24,34,47,.14);padding:16px 18px}
+h2{margin:0;font-size:18px;letter-spacing:-.01em}.note{font-size:12.5px;color:var(--mut)}
+.head-row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.counts{font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}.counts b{color:var(--ink)}
+.controls{display:grid;grid-template-columns:1fr 190px;gap:12px;margin:12px 0 4px}
+@media(max-width:560px){.controls{grid-template-columns:1fr}.row{grid-template-columns:1fr}}
+label{display:block;margin:10px 0 3px;font-size:13px;font-weight:600}
+input,select{width:100%;padding:8px 9px;border:1px solid var(--rule);border-radius:2px;background:#fff;font:inherit;font-size:14px}
+details{margin:8px 0 2px}summary{font-size:13px;color:var(--mut);cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums;margin-top:8px}
+th{font-size:11.5px;font-weight:650;color:var(--mut);text-align:right;padding:6px 6px;border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left}td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:middle}
+tbody tr{cursor:pointer}tbody tr:hover{background:#eceee9}tr.sel{background:var(--sel);box-shadow:inset 3px 0 0 var(--amber)}
+.asset{white-space:normal}.asset strong{font-weight:650}.sym{color:var(--mut);font-size:12px}
+.up{color:var(--green)}.down{color:var(--red)}
+.liq{text-align:left;min-width:118px}.liq .lab{font-size:12px;font-weight:650}
+.bar{display:block;height:5px;background:#d5d9dc;margin-top:3px;width:104px}
+.bar i{display:block;height:100%}
+.thin{color:var(--red)}.ok{color:var(--amber)}.deep{color:var(--green)}
+.bar i.thin{background:var(--red)}.bar i.ok{background:var(--amber)}.bar i.deep{background:var(--green)}
+.ticket{background:var(--ticket);border:1px solid var(--rule);box-shadow:3px 3px 0 rgba(24,34,47,.14);padding:16px 18px;position:relative}
+.ticket:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(90deg,var(--ink) 0 10px,transparent 10px 16px);opacity:.85}
+.ticket h2{margin-top:4px}
+.sel-line{font-size:14px;margin:4px 0 2px}.sel-line strong{font-size:17px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-button{background:var(--ink);color:#fff;border:0;border-radius:6px;padding:11px 16px;font:inherit;cursor:pointer;margin-top:14px}
-button.secondary{background:transparent;color:var(--ink);border:1px solid var(--ink)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:1px}
-header button{background:#8fd6b4;color:#0d2b25;font-weight:700}
-.out{margin-top:16px;border-top:2px solid var(--ink);padding-top:12px;font-variant-numeric:tabular-nums}
-.big{font-size:26px;font-weight:800}.warn{color:var(--red);font-weight:700}
-ul.log{list-style:none;padding:0;margin:10px 0;font-size:13px}ul.log li{border-bottom:1px solid var(--line);padding:7px 0}
-footer{padding:16px 5vw 28px;border-top:1px solid var(--line);font-size:13px;color:#55604f}
-.scroll{overflow-x:auto}canvas.spark{vertical-align:middle}
+button{background:var(--ink);color:#fff;border:0;border-radius:2px;padding:9px 14px;font:inherit;font-size:14px;cursor:pointer;margin-top:12px}
+button.secondary{background:transparent;color:var(--ink);border:1px solid var(--rule)}
+.mast button{background:#eef1f3;color:var(--ink);font-weight:650;margin:0}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:1px}
+.tear{border-top:2px dashed var(--rule);margin:16px -18px 0;padding:12px 18px 0}
+.out{font-variant-numeric:tabular-nums;font-size:14px}
+.big{display:block;font:700 34px/1.1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:-.02em}
+.units{font-size:14px;color:var(--mut)}
+.warn{color:var(--red);font-weight:700}
+.log-sheet{margin-top:18px}
+ul.log{list-style:none;padding:0;margin:8px 0;font-size:13px}ul.log li{border-bottom:1px solid var(--line);padding:7px 0}
+footer{padding:14px 4vw 26px;font-size:12.5px;color:var(--mut);max-width:1440px;margin:0 auto}
+.scroll{overflow-x:auto}
+@media(max-width:640px){th.c7,td.c7,th.spark,td.spark{display:none}.liq{min-width:84px}.bar{width:76px}td,th{padding:7px 3px}table{font-size:13px}.sheet,.ticket{padding:14px 12px}.tear{margin:16px -12px 0;padding:12px 12px 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><h1>LongTail <span>Risk Desk</span></h1>
-<p class="sub">For Solana traders who size by liquidity, not conviction. Live CoinGecko markets feed a sizer that shows every denominator: risk as % of equity, stop as % price move, position as % of 24h volume.</p></div>
-<div><span class="badge" id="mode">loading live data…</span><br><button id="wallet">Connect Solana wallet</button>
-<p class="note" id="walletOut" style="color:#cfe0d4">Read-only. Nothing is signed or sent.</p></div></header>
+<header class="mast"><div><h1>LongTail <span class="thin-word">Risk Desk</span></h1>
+<p class="tag">Size Solana positions by liquidity, not conviction. Every denominator on the ticket: risk as % of equity, stop as % price move, position as % of 24h volume.</p></div>
+<div class="mast-right"><span id="mode">loading live data…</span><button id="wallet">Connect Solana wallet</button></div>
+<p class="note" id="walletOut" style="color:#c3ccd3;flex-basis:100%;margin:0">Wallet connection is read-only. Nothing is signed or sent.</p></header>
 <main>
-<section aria-labelledby="scr"><h2 id="scr">Solana-ecosystem screener</h2>
+<section class="sheet" aria-labelledby="scr"><div class="head-row"><h2 id="scr">Solana-ecosystem screener</h2><span class="counts" id="counts"></span></div>
 <p class="note" id="status">Loading live markets. Data by Coingecko API.</p>
-<div class="row"><div><label for="q">Filter assets</label><input id="q" type="search" placeholder="e.g. ray, jup, pyth"></div>
+<div class="controls"><div><label for="q">Filter assets</label><input id="q" type="search" placeholder="e.g. ray, jup, pyth"></div>
 <div><label for="sort">Sort by</label><select id="sort"><option value="volume">24h volume</option><option value="thin">Thinnest liquidity first</option><option value="move">Biggest 24h move</option><option value="mcap">Market cap</option></select></div></div>
-<label for="key">CoinGecko API key (optional — stays in this browser, never committed)</label>
-<input id="key" type="password" autocomplete="off" placeholder="Paste Analyst key to raise rate limits">
+<details><summary>CoinGecko API key (optional)</summary>
+<label for="key">Key stays in this browser, never committed</label>
+<input id="key" type="password" autocomplete="off" placeholder="Paste Analyst key to raise rate limits"></details>
 <button id="load" class="secondary">Reload live data</button>
-<div class="scroll"><table><thead><tr><th>Asset</th><th>Price</th><th>24h</th><th>7d</th><th>Vol / mcap</th><th>Liquidity</th><th>7d trend</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>Asset</th><th>Price</th><th>24h</th><th class="c7">7d</th><th class="liq">Liquidity (vol ÷ mcap)</th><th class="spark">7d trend</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p class="note">Liquidity = 24h volume ÷ market cap. Under 3% is thin: exits move the price. 3–10% is workable, over 10% is deep. Stablecoins are excluded. Data by Coingecko API.</p>
 </section>
 <div>
-<section aria-labelledby="siz"><h2 id="siz">Position sizer</h2><p class="note">Selected: <strong id="sel">—</strong></p>
+<section class="ticket" aria-labelledby="siz"><h2 id="siz">Position sizer</h2><p class="sel-line">Ticket for <strong id="sel">—</strong></p>
 <div class="row"><div><label for="equity">Equity (USD)</label><input id="equity" type="number" value="1000" min="1"></div>
 <div><label for="risk">Risk (% of equity)</label><input id="risk" type="number" value="1" min="0.1" step="0.1"></div></div>
 <div class="row"><div><label for="stop">Stop (% price move)</label><input id="stop" type="number" value="8" min="0.5" step="0.5"></div>
 <div><label for="fee">Fees + slippage (% of position)</label><input id="fee" type="number" value="0.3" min="0" step="0.1"></div></div>
 <label for="cap">Max position (% of equity)</label><input id="cap" type="number" value="25" min="1" max="100">
-<div class="out" id="out" aria-live="polite"></div>
+<div class="tear"><div class="out" id="out" aria-live="polite"></div></div>
 <button id="logBtn">Log this decision</button>
 <p class="note">Size = equity × risk% ÷ (stop% + fees%). Sizing math only — not financial advice, and no profit is promised.</p>
 </section>
-<section aria-labelledby="logh" style="margin-top:20px"><h2 id="logh">Decision log</h2>
+<section class="sheet log-sheet" aria-labelledby="logh"><h2 id="logh">Decision log</h2>
 <p class="note">Saved in this browser only. A plan written before entry beats a story told after exit.</p>
 <ul class="log" id="log"></ul><button id="exportBtn" class="secondary">Export log (.json)</button>
 <button id="clearBtn" class="secondary">Clear log</button></section>
@@ -79,7 +104,9 @@ return `<svg width="${w}" height="${h}" aria-hidden="true"><polyline points="${p
 function view(){let list=data.filter(c=>(c.name+' '+c.symbol).toLowerCase().includes($('q').value.trim().toLowerCase()));
 const s=$('sort').value;
 list.sort((a,b)=>s==='thin'?liq(a)-liq(b):s==='move'?Math.abs(b.price_change_percentage_24h||0)-Math.abs(a.price_change_percentage_24h||0):s==='mcap'?b.market_cap-a.market_cap:b.total_volume-a.total_volume);
-$('rows').innerHTML=list.map(c=>{const[l,cls]=liqLabel(c);return `<tr data-id="${c.id}" class="${c.id===selected.id?'sel':''}" tabindex="0"><td><strong>${c.name}</strong> ${c.symbol.toUpperCase()}</td><td>${fmt(c.current_price)}</td><td class="${(c.price_change_percentage_24h||0)>=0?'up':'down'}">${pct(c.price_change_percentage_24h)}</td><td class="${(c.price_change_percentage_7d_in_currency||0)>=0?'up':'down'}">${pct(c.price_change_percentage_7d_in_currency)}</td><td>${(100*liq(c)).toFixed(1)}%</td><td><span class="pill ${cls}">${l}</span></td><td>${spark(c)}</td></tr>`}).join('')||'<tr><td colspan="7">No assets match that filter.</td></tr>';
+$('rows').innerHTML=list.map(c=>{const[l,cls]=liqLabel(c);const r=100*liq(c);const w=Math.max(4,Math.min(100,Math.log10(1+r)/Math.log10(101)*100));return `<tr data-id="${c.id}" class="${c.id===selected.id?'sel':''}" tabindex="0"><td class="asset"><strong>${c.name}</strong> <span class="sym">${c.symbol.toUpperCase()}</span></td><td>${fmt(c.current_price)}</td><td class="${(c.price_change_percentage_24h||0)>=0?'up':'down'}">${pct(c.price_change_percentage_24h)}</td><td class="c7 ${(c.price_change_percentage_7d_in_currency||0)>=0?'up':'down'}">${pct(c.price_change_percentage_7d_in_currency)}</td><td class="liq"><span class="lab ${cls}">${l} · ${r.toFixed(1)}%</span><span class="bar"><i class="${cls}" style="width:${w.toFixed(0)}%"></i></span></td><td class="spark">${spark(c)}</td></tr>`}).join('')||'<tr><td colspan="6">No assets match that filter.</td></tr>';
+const cnt={thin:0,workable:0,deep:0};data.forEach(c=>cnt[liqLabel(c)[0]]++);
+$('counts').innerHTML=`<b>${cnt.thin}</b> thin · <b>${cnt.workable}</b> workable · <b>${cnt.deep}</b> deep`;
 document.querySelectorAll('tr[data-id]').forEach(tr=>{const pick=()=>{selected=data.find(c=>c.id===tr.dataset.id);$('sel').textContent=`${selected.name} (${selected.symbol.toUpperCase()})`;view();calc()};
 tr.onclick=pick;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}}})}
 function calc(){const e=+$('equity').value,r=+$('risk').value,s=+$('stop').value,f=+$('fee').value,cap=+$('cap').value;
@@ -88,7 +115,7 @@ const riskUsd=e*r/100;let size=riskUsd/((s+f)/100);const capUsd=e*cap/100,capped
 const units=size/selected.current_price,stopPrice=selected.current_price*(1-s/100);
 const volShare=100*size/Math.max(selected.total_volume,1);
 const lossAtStop=size*(s+f)/100;
-$('out').innerHTML=`<span class="big">$${size.toFixed(2)}</span> · ${units.toFixed(4)} ${selected.symbol.toUpperCase()}<br>
+$('out').innerHTML=`<span class="big">$${size.toFixed(2)}</span><span class="units">${units.toFixed(4)} ${selected.symbol.toUpperCase()}</span><br>
 Stop price ${fmt(stopPrice)} (${s}% below entry). Stop-out ≈ <strong>-$${lossAtStop.toFixed(2)}</strong> = ${(100*lossAtStop/e).toFixed(2)}% of equity, on a ${s}% price move plus ${f}% fees/slippage.<br>
 Position is ${volShare<0.01?volShare.toFixed(4):volShare.toFixed(2)}% of 24h volume${volShare>1?' — <span class="warn">over 1% of daily volume: expect slippage on exit</span>':''}.
 ${capped?`<br><span class="warn">Capped at ${cap}% of equity</span> — uncapped size would risk more than the cap allows.`:''}`;
@@ -101,10 +128,10 @@ const clean=(raw||[]).filter(c=>!['usdt','usdc','usds','dai','usd1','usdg','fdus
 if(!clean.length)throw new Error('empty response');
 data=clean;selected=data.find(c=>c.id==='solana')||data[0];live=true;
 $('sel').textContent=`${selected.name} (${selected.symbol.toUpperCase()})`;
-$('mode').textContent='live CoinGecko data';
+$('mode').textContent='live CoinGecko data';$('mode').className='live';
 $('status').textContent=`${data.length} Solana-ecosystem markets loaded ${new Date().toLocaleTimeString()}. Data by Coingecko API.`;
 view();calc();
-}catch(err){live=false;$('mode').textContent='demo data (labelled)';
+}catch(err){live=false;$('mode').textContent='demo data (labelled)';$('mode').className='';
 $('status').textContent='Live load failed ('+err.message+'). Showing labelled demo rows — check the key or rate limit, then reload. Data by Coingecko API.';
 view();calc()}}
 $('load').onclick=load;$('q').oninput=view;$('sort').onchange=view;
