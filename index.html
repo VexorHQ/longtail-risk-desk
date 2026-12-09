@@ -3,8 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LongTail Risk Desk: size Solana positions by liquidity</title>
 <meta name="description" content="Live Solana-ecosystem screener and position sizer. Data by Coingecko API.">
+<link rel="icon" href="docs/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;700&family=Fira+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;700&family=Fira+Sans:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Hallmark · genre: modern-minimal · mode: operate · signature: paper order ticket on a dark desk */
 /* critique: P5 H5 E4 S5 R5 V4 */
@@ -135,14 +136,79 @@ td{overflow:hidden;text-overflow:ellipsis}
 .ticket{transform:none;animation-name:rise;padding:20px 16px}.tear{margin:16px -16px 0;padding:14px 16px 0}
 h1{font-size:25px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ===== modern living layer (2026-12-09) ===== */
+:root{--desk:#070b12;--desk-2:#0d1420;--panel:rgba(17,25,38,.72);--line:rgba(148,184,220,.16);--line-soft:rgba(148,184,220,.09);
+--ink:#eef4fb;--mut:#a7b8c9;--faint:#74879b;--amber:#ffb454;--green:#2ee6a8;--red:#ff7a66;--violet:#8b7cff;--teal:#22d3ee;
+--grad:linear-gradient(92deg,var(--teal),var(--green) 55%,var(--amber));--r:20px}
+body{background:
+ radial-gradient(1000px 520px at 8% -12%,rgba(34,211,238,.16),transparent 60%),
+ radial-gradient(900px 560px at 98% -6%,rgba(139,124,255,.18),transparent 62%),
+ radial-gradient(760px 620px at 55% 115%,rgba(46,230,168,.10),transparent 60%),var(--desk);min-height:100vh}
+body::before,body::after{content:"";position:fixed;inset:auto;z-index:-1;border-radius:50%;filter:blur(70px);pointer-events:none;will-change:transform}
+body::before{width:520px;height:520px;left:-160px;top:-180px;background:radial-gradient(circle,rgba(34,211,238,.35),transparent 65%);animation:aurora-a 16s ease-in-out infinite alternate}
+body::after{width:560px;height:560px;right:-200px;top:8%;background:radial-gradient(circle,rgba(139,124,255,.32),transparent 65%);animation:aurora-b 20s ease-in-out infinite alternate}
+@keyframes aurora-a{from{transform:translate(0,0) scale(1)}to{transform:translate(120px,70px) scale(1.18)}}
+@keyframes aurora-b{from{transform:translate(0,0) scale(1.1)}to{transform:translate(-110px,90px) scale(.94)}}
+.grid-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(148,184,220,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(148,184,220,.045) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 90% 62% at 50% 0%,#000 30%,transparent 78%)}
+header{padding-top:34px}
+.brand{display:flex;gap:16px;align-items:flex-start;min-width:0}
+.logo{width:52px;height:52px;flex:none;border-radius:15px;box-shadow:0 10px 30px rgba(34,211,238,.28),0 4px 14px rgba(0,0,0,.45);animation:logo-float 5s ease-in-out infinite}
+@keyframes logo-float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+h1{font-family:"Space Grotesk",var(--font);font-size:clamp(30px,4.4vw,44px);letter-spacing:-.03em;background:linear-gradient(92deg,#fff 18%,#bfefff 48%,var(--green) 78%,var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 .desk-word{font-weight:500}
+.tag{font-size:15px}
+#mode{display:inline-flex;align-items:center;gap:8px;background:rgba(13,20,32,.7);backdrop-filter:blur(10px)}
+#mode::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 0 rgba(255,180,84,.5);animation:pulse-dot 1.8s ease-out infinite}
+#mode.live::before{background:var(--green);box-shadow:0 0 0 0 rgba(46,230,168,.55)}
+@keyframes pulse-dot{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+#wallet{background:var(--grad);color:#06121a;border-radius:999px;padding:11px 20px;position:relative;overflow:hidden;box-shadow:0 8px 26px rgba(46,230,168,.25)}
+#wallet:hover{background:var(--grad);filter:brightness(1.08);transform:translateY(-1px)}
+#wallet::after,.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-120%);transition:transform .6s var(--ease);pointer-events:none}
+#wallet:hover::after,.btn:hover::after{transform:translateX(120%)}
+.btn{position:relative;overflow:hidden;border-radius:999px;background:rgba(13,20,32,.6)}
+.ticker-wrap{max-width:1420px;margin:14px auto 0;padding:0 28px}
+.ticker{overflow:hidden;border:1px solid var(--line-soft);border-radius:999px;background:rgba(10,16,26,.62);backdrop-filter:blur(12px);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.ticker-track{display:flex;gap:34px;width:max-content;padding:9px 18px;animation:ticker 38s linear infinite;font:500 13px var(--mono);white-space:nowrap}
+.ticker:hover .ticker-track{animation-play-state:paused}
+@keyframes ticker{to{transform:translateX(-50%)}}
+.ticker-track b{color:var(--ink);font-weight:700}
+.panel{background:var(--panel);backdrop-filter:blur(18px) saturate(1.35);-webkit-backdrop-filter:blur(18px) saturate(1.35);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 24px 60px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.06);position:relative}
+.panel::before,.ticket::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px circle at var(--mx,50%) var(--my,-20%),rgba(120,220,255,.13),transparent 62%);opacity:0;transition:opacity .35s var(--ease)}
+.panel:hover::before,.ticket:hover::after{opacity:1}
+h2{font-family:"Space Grotesk",var(--font);font-size:21px}
+input,select{background:rgba(7,11,18,.72);border-radius:12px}
+input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(34,211,238,.18),0 0 22px rgba(34,211,238,.12)}
+tbody tr{transition:background-color .18s var(--ease),transform .18s var(--ease)}
+tbody tr:hover{background:rgba(34,211,238,.06);transform:translateX(3px)}
+tr.sel{background:linear-gradient(90deg,rgba(46,230,168,.14),rgba(34,211,238,.05));box-shadow:inset 3px 0 0 var(--green)}
+.asset img,.coin-fallback{box-shadow:0 0 0 2px rgba(148,184,220,.18),0 4px 12px rgba(0,0,0,.35)}
+.bar{height:6px;background:rgba(148,184,220,.14)}
+.bar i{position:relative;overflow:hidden}
+.bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-100%);animation:shimmer 2.6s ease-in-out infinite}
+@keyframes shimmer{55%,100%{transform:translateX(100%)}}
+.spark polyline{filter:drop-shadow(0 0 5px rgba(46,230,168,.45))}
+.ticket{border-radius:20px;background:linear-gradient(160deg,#fffaf0,#f6f1e3 55%,#eee3c8);box-shadow:0 28px 64px rgba(0,0,0,.5),0 0 44px rgba(255,180,84,.14);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.ticket:hover{transform:rotate(0deg) translateY(-3px);box-shadow:0 34px 74px rgba(0,0,0,.52),0 0 60px rgba(255,180,84,.22)}
+.ticket:before{border-radius:20px 20px 0 0}
+.ticket input{border-radius:12px}
+.big{background:linear-gradient(92deg,#23201a,#8a5a12);-webkit-background-clip:text;background-clip:text;color:transparent}
+#logBtn{background:linear-gradient(92deg,#23201a,#4a3a16);border-radius:999px;position:relative;overflow:hidden}
+#logBtn:hover{background:linear-gradient(92deg,#4a3a16,#a83a26);transform:translateY(-1px)}
+.counts b{display:inline-block;animation:pop .4s var(--ease)}
+@media(max-width:940px){.ticker-wrap{padding:0 16px}}
+@media(max-width:640px){.logo{width:42px;height:42px;border-radius:12px}.brand{gap:12px}.ticket{border-radius:18px}}
+@media(prefers-reduced-motion:reduce){body::before,body::after,.logo,.ticker-track,.bar i::after,#mode::before{animation:none!important}}
+
 </style></head><body>
 <header>
-<div><h1>LongTail <span class="desk-word">Risk Desk</span></h1>
-<p class="tag">Size Solana positions by liquidity, not conviction. Every denominator is on the ticket: risk as % of equity, stop as % price move, position as % of 24h volume.</p></div>
+<div class="brand"><svg class="logo" viewBox="0 0 64 64" role="img" aria-label="LongTail Risk Desk logo"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#2ee6a8"/><stop offset="1" stop-color="#ffb454"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="#0a1220"/><rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="none" stroke="url(#lg)" stroke-width="2.5" opacity=".9"/><path d="M12 18 C24 18 26 44 38 44 L52 44" fill="none" stroke="url(#lg)" stroke-width="5" stroke-linecap="round"/><path d="M12 30 C20 30 22 44 30 44" fill="none" stroke="#8b7cff" stroke-width="4" stroke-linecap="round" opacity=".85"/><circle cx="52" cy="44" r="4.5" fill="#ffb454"/><circle cx="12" cy="18" r="4" fill="#22d3ee"/></svg><div><h1>LongTail <span class="desk-word">Risk Desk</span></h1>
+<p class="tag">Size Solana positions by liquidity, not conviction. Every denominator is on the ticket: risk as % of equity, stop as % price move, position as % of 24h volume.</p></div></div>
 <div class="head-side"><span id="mode">loading live data…</span>
 <button id="wallet">Connect Solana wallet</button>
 <p id="walletOut">Read-only. Nothing is signed or sent.</p></div>
 </header>
+<div class="grid-bg" aria-hidden="true"></div>
+<div class="ticker-wrap" aria-hidden="true"><div class="ticker"><div class="ticker-track" id="ticker"></div></div></div>
 <main>
 <section class="panel" aria-labelledby="scr">
 <div class="head-row"><h2 id="scr">Solana-ecosystem screener</h2><span class="counts" id="counts"></span></div>
@@ -210,6 +276,7 @@ $('rows').innerHTML=list.map(c=>{const[l,cls]=liqLabel(c);const r=100*liq(c);con
 return `<tr style="--i:${list.indexOf(c)}" data-id="${esc(c.id)}" class="${c.id===selected.id?'sel':''}" tabindex="0" aria-selected="${c.id===selected.id}" aria-label="${esc(c.name)}"><td><span class="asset">${coinIcon(c)}<span><strong>${esc(c.name)}</strong> <span class="sym">${esc(c.symbol.toUpperCase())}</span></span></span></td><td>${fmt(c.current_price)}</td><td class="${(c.price_change_percentage_24h||0)>=0?'up':'down'}">${pct(c.price_change_percentage_24h)}</td><td class="c7 ${(c.price_change_percentage_7d_in_currency||0)>=0?'up':'down'}">${pct(c.price_change_percentage_7d_in_currency)}</td><td class="vm">${money(c.total_volume)}</td><td class="vm">${money(c.market_cap)}</td><td class="liq"><span class="lab ${cls}">${l} · ${r.toFixed(1)}%</span><span class="bar"><i class="${cls}" style="width:${w.toFixed(0)}%"></i></span></td><td class="spark">${spark(c)}</td></tr>`}).join('')||'<tr><td colspan="8">No assets match that filter.</td></tr>';
 const cnt={thin:0,workable:0,deep:0};data.forEach(c=>cnt[liqLabel(c)[0]]++);
 $('counts').innerHTML=`<b class="thin">${cnt.thin}</b> thin · <b class="ok">${cnt.workable}</b> workable · <b class="deep">${cnt.deep}</b> deep`;
+const tick=data.slice(0,14).map(c=>`<span><b>${esc(c.symbol.toUpperCase())}</b> ${fmt(c.current_price)} <span class="${(c.price_change_percentage_24h||0)>=0?'up':'down'}">${pct(c.price_change_percentage_24h)}</span></span>`).join('');$('ticker').innerHTML=tick+tick;
 document.querySelectorAll('tr[data-id]').forEach(tr=>{const pick=()=>{selected=data.find(c=>c.id===tr.dataset.id);$('sel').textContent=`${selected.name} (${selected.symbol.toUpperCase()})`;view();calc()};
 tr.onclick=pick;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}}})}
 function renderStats(){const c=selected;const range=(c.high_24h&&c.low_24h)?`24h range <b>${fmt(c.low_24h)}–${fmt(c.high_24h)}</b>`:'';
@@ -268,5 +335,6 @@ const solRow=data.find(c=>c.id==='solana');const usd=(sol!=null&&solRow)?' (≈ 
 $('walletOut').textContent='Connected read-only: '+pk.slice(0,4)+'…'+pk.slice(-4)+(sol==null?' · balance read failed on both public RPCs':' · '+sol.toFixed(4)+' SOL'+usd);
 }catch(e){$('walletOut').textContent='Wallet connection declined or balance read failed. Nothing was signed.'}};
 $('sel').textContent=`${selected.name} (${selected.symbol.toUpperCase()})`;
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.querySelectorAll('.panel,.ticket').forEach(el=>{el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();el.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');el.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%')})})}
 view();calc();renderLog();load();
 </script></body></html>
