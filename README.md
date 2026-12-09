@@ -72,3 +72,18 @@ it does. The ticket also states the loss at -10% and -25% price moves
 would take. Decisions can be logged (browser-local) and exported as JSON.
 
 Sizing math only — not financial advice, and no profit is promised.
+
+## Choosing an asset
+
+- **Tradeability score (0–100)** per asset: liquidity depth (50) + 24h
+  volume scale (30) + calmer trend (20), with the breakdown shown on the
+  shortlist cards and in each score's tooltip. It ranks how easily a
+  position can be entered and exited — not expected return.
+- **Trader presets:** All assets, Easiest exit, Balanced long-tail,
+  Momentum liquid, Quiet accumulation, and a browser-local Watchlist.
+  Each preset states its rule in plain language and shows its count.
+- **Shortlist:** the top 3 by score under the active preset, with the
+  reason (liquidity, volume, 24h move) and whether the current ticket
+  size fits that asset's daily volume. Tap a card to load the sizer.
+- **Flags** on every row (thin exit, hot 24h move, falling 7d, tiny
+  mcap, heavy volume) and **star-to-compare** for up to four assets.
