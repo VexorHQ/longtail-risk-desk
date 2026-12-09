@@ -220,6 +220,23 @@ th{color:#8fb8d8}
 summary{color:#a5b4fc}
 a{color:#22d3ee}
 ::selection{background:#8b7cff;color:#fff}
+/* ===== living liquidity map ===== */
+.map-wrap{max-width:1420px;margin:16px auto 0;padding:0 28px}
+.map-panel{padding:18px 22px 12px;overflow:hidden}
+.map-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap}
+.map-legend{display:flex;gap:16px;font-size:12.5px;color:var(--mut);flex-wrap:wrap}
+.map-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#liqmap{display:block;width:100%;height:300px;cursor:crosshair;touch-action:manipulation}
+.map-tip{position:absolute;pointer-events:none;background:rgba(7,11,18,.92);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:12.5px;line-height:1.55;color:var(--ink);opacity:0;transform:translate(-50%,calc(-100% - 14px));transition:opacity .15s var(--ease);white-space:nowrap;z-index:3;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.map-tip.on{opacity:1}
+.map-tip b{font-family:"Space Grotesk",var(--font);font-size:14px}
+.pulse-bar{display:flex;height:8px;border-radius:99px;overflow:hidden;margin:4px 0 10px;background:rgba(148,184,220,.12)}
+.pulse-bar i{display:block;height:100%;transition:width .8s var(--ease)}
+.pulse-bar .adv{background:linear-gradient(90deg,#10b981,#2ee6a8)}
+.pulse-bar .dec{background:linear-gradient(90deg,#fb7185,#f43f5e)}
+.pulse-lab{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:5px;font-variant-numeric:tabular-nums}
+@media(max-width:940px){.map-wrap{padding:0 16px}#liqmap{height:240px}}
+@media(max-width:640px){.map-panel{padding:16px 14px 8px}#liqmap{height:220px}}
 </style></head><body>
 <header>
 <div class="brand"><svg class="logo" viewBox="0 0 64 64" role="img" aria-label="LongTail Risk Desk logo"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#2ee6a8"/><stop offset="1" stop-color="#ffb454"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="#0a1220"/><rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="none" stroke="url(#lg)" stroke-width="2.5" opacity=".9"/><path d="M12 18 C24 18 26 44 38 44 L52 44" fill="none" stroke="url(#lg)" stroke-width="5" stroke-linecap="round"/><path d="M12 30 C20 30 22 44 30 44" fill="none" stroke="#8b7cff" stroke-width="4" stroke-linecap="round" opacity=".85"/><circle cx="52" cy="44" r="4.5" fill="#ffb454"/><circle cx="12" cy="18" r="4" fill="#22d3ee"/></svg><div><h1>LongTail <span class="desk-word">Risk Desk</span></h1>
@@ -230,6 +247,15 @@ a{color:#22d3ee}
 </header>
 <div class="grid-bg" aria-hidden="true"></div>
 <div class="ticker-wrap" aria-hidden="true"><div class="ticker"><div class="ticker-track" id="ticker"></div></div></div>
+<section class="map-wrap" aria-labelledby="maph"><div class="panel map-panel">
+<div class="map-head"><h2 id="maph">Liquidity map</h2>
+<div class="map-legend"><span><i style="background:#fb7185"></i>thin &lt;3%</span><span><i style="background:#fbbf24"></i>workable 3–10%</span><span><i style="background:#2ee6a8"></i>deep &gt;10%</span><span>bubble = 24h volume · height = 24h move</span></div></div>
+<p class="note" style="margin:4px 0 2px">Every bubble is a live Solana-ecosystem market. Hover to inspect, click one to put it on the ticket.</p>
+<canvas id="liqmap" role="img" aria-label="Scatter map of assets by liquidity and 24 hour price move. Use the screener table below to select an asset with a keyboard."></canvas>
+<div class="map-tip" id="maptip"></div>
+<div class="pulse-lab"><span id="advLab"></span><span>market pulse · 24h</span><span id="decLab"></span></div>
+<div class="pulse-bar" aria-hidden="true"><i class="adv" id="advBar"></i><i class="dec" id="decBar"></i></div>
+</div></section>
 <main>
 <section class="panel" aria-labelledby="scr">
 <div class="head-row"><h2 id="scr">Solana-ecosystem screener</h2><span class="counts" id="counts"></span></div>
@@ -290,6 +316,67 @@ const min=Math.min(...p),max=Math.max(...p),w=76,h=24,step=w/(p.length-1);
 const pts=p.map((v,i)=>(i*step).toFixed(1)+','+(h-2-(v-min)/Math.max(max-min,1e-12)*(h-4)).toFixed(1)).join(' ');
 return `<svg width="${w}" height="${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${p[p.length-1]>=p[0]?'#4cc38a':'#e06c52'}" stroke-width="1.6"/></svg>`}
 function coinIcon(c){const ch=esc(c.symbol.slice(0,1).toUpperCase());return c.image&&/^https:\/\//.test(c.image)?`<img src="${esc(c.image)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=coin-fallback>${ch}</span>'">`:`<span class="coin-fallback">${ch}</span>`}
+/* liquidity map: x = vol/mcap (log), y = 24h move, bubble = volume */
+let bubbles=[],mapHover=null,mapAnim=null;
+const mapColors={thin:'#fb7185',ok:'#fbbf24',deep:'#2ee6a8'};
+function drawMap(now){const cv=$('liqmap');if(!cv)return;const dpr=Math.min(devicePixelRatio||1,2);
+const W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
+if(cv.width!==W*dpr||cv.height!==H*dpr){cv.width=W*dpr;cv.height=H*dpr}
+const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+const padL=44,padR=18,padT=16,padB=30,pw=W-padL-padR,ph=H-padT-padB;
+const xOf=r=>padL+pw*Math.min(1,Math.max(0,(Math.log10(Math.max(r,.004))+2.4)/2.7));
+const moves=data.map(c=>c.price_change_percentage_24h||0);
+const yMax=Math.min(18,Math.max(8,...moves.map(Math.abs))*1.15);
+const yOf=m=>padT+ph/2-(Math.max(-yMax,Math.min(yMax,m))/yMax)*(ph/2);
+/* zones */
+[[0,.03,'rgba(251,113,133,.055)'],[.03,.10,'rgba(251,191,36,.045)'],[.10,1,'rgba(46,230,168,.05)']].forEach(([a,b,col])=>{
+x.fillStyle=col;x.fillRect(xOf(a||.0005),padT,xOf(b)-xOf(a||.0005),ph)});
+x.strokeStyle='rgba(148,184,220,.14)';x.setLineDash([4,5]);x.lineWidth=1;
+[.03,.10].forEach(r=>{x.beginPath();x.moveTo(xOf(r),padT);x.lineTo(xOf(r),padT+ph);x.stroke()});
+x.setLineDash([]);x.strokeStyle='rgba(148,184,220,.28)';
+x.beginPath();x.moveTo(padL,yOf(0));x.lineTo(padL+pw,yOf(0));x.stroke();
+x.fillStyle='#74879b';x.font='11px "Fira Code",monospace';x.textAlign='center';
+[[.01,'1%'],[.03,'3%'],[.10,'10%'],[.5,'50%'],[1,'100%']].forEach(([r,l])=>x.fillText(l,xOf(r),H-10));
+x.textAlign='right';x.fillText('+'+yMax.toFixed(0)+'%',padL-7,padT+10);
+x.fillText('0%',padL-7,yOf(0)+4);x.fillText('-'+yMax.toFixed(0)+'%',padL-7,padT+ph);
+const maxVol=Math.max(...data.map(c=>c.total_volume),1);
+const t=now||0,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+bubbles=data.map((c,i)=>{const[l,cls]=liqLabel(c);
+const bob=reduced?0:Math.sin(t/1400+i*1.7)*2.2;
+return{c,x:xOf(liq(c)),y:yOf(c.price_change_percentage_24h||0)+bob,
+r:5+15*Math.sqrt(c.total_volume/maxVol),cls}});
+bubbles.slice().sort((a,b)=>b.r-a.r).forEach(b=>{const sel=b.c.id===selected.id,hov=mapHover&&mapHover.c.id===b.c.id;
+if(sel&&!reduced){const pr=b.r+5+3*Math.sin(t/380);x.beginPath();x.arc(b.x,b.y,pr,0,7);
+x.strokeStyle='rgba(46,230,168,.55)';x.lineWidth=1.6;x.stroke()}
+const g=x.createRadialGradient(b.x-b.r*.35,b.y-b.r*.35,b.r*.15,b.x,b.y,b.r);
+g.addColorStop(0,'rgba(255,255,255,.85)');g.addColorStop(.35,mapColors[b.cls]);g.addColorStop(1,mapColors[b.cls]+'55');
+x.beginPath();x.arc(b.x,b.y,hov?b.r*1.22:b.r,0,7);x.fillStyle=g;
+x.globalAlpha=sel||hov?1:.78;x.fill();x.globalAlpha=1;
+x.strokeStyle=sel?'#fff':'rgba(255,255,255,.28)';x.lineWidth=sel?2:1;x.stroke();
+if(b.r>11||sel||hov){x.fillStyle='#06121a';x.font='700 10px "Fira Sans",sans-serif';
+x.textAlign='center';x.fillText(b.c.symbol.toUpperCase().slice(0,5),b.x,b.y+3.5)}});
+const adv=data.filter(c=>(c.price_change_percentage_24h||0)>=0).length,dec=data.length-adv;
+$('advBar').style.width=(data.length?100*adv/data.length:50)+'%';
+$('decBar').style.width=(data.length?100*dec/data.length:50)+'%';
+$('advLab').textContent=adv+' rising';$('decLab').textContent=dec+' falling';
+if(!reduced&&!mapAnim){const loop=ts=>{mapAnim=requestAnimationFrame(loop);drawMap(ts)};
+mapAnim=requestAnimationFrame(loop)}}
+function mapPick(e){const cv=$('liqmap'),r=cv.getBoundingClientRect();
+const mx=e.clientX-r.left,my=e.clientY-r.top;let best=null,bd=1e9;
+bubbles.forEach(b=>{const d=Math.hypot(b.x-mx,b.y-my)-b.r;if(d<bd){bd=d;best=b}});
+return bd<14?best:null}
+function initMap(){const cv=$('liqmap'),tip=$('maptip');
+cv.addEventListener('pointermove',e=>{const b=mapPick(e);mapHover=b;
+if(b){const[l]=liqLabel(b.c);tip.innerHTML=`<b>${esc(b.c.name)}</b> ${esc(b.c.symbol.toUpperCase())}<br>${fmt(b.c.current_price)} · <span class="${(b.c.price_change_percentage_24h||0)>=0?'up':'down'}">${pct(b.c.price_change_percentage_24h)} 24h</span><br>liquidity ${(100*liq(b.c)).toFixed(1)}% (${l}) · vol ${money(b.c.total_volume)}`;
+const r=cv.getBoundingClientRect(),pr=cv.parentElement.getBoundingClientRect();
+tip.style.left=(r.left-pr.left+b.x)+'px';tip.style.top=(r.top-pr.top+b.y-b.r)+'px';tip.classList.add('on');
+cv.style.cursor='pointer'}else{tip.classList.remove('on');cv.style.cursor='crosshair'}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)drawMap(0)});
+cv.addEventListener('pointerleave',()=>{mapHover=null;tip.classList.remove('on')});
+cv.addEventListener('click',e=>{const b=mapPick(e);if(!b)return;selected=b.c;
+$('sel').textContent=`${selected.name} (${selected.symbol.toUpperCase()})`;view();calc();
+document.querySelector('.ticket').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})});
+addEventListener('resize',()=>drawMap(performance.now()))}
 function view(){let list=data.filter(c=>(c.name+' '+c.symbol).toLowerCase().includes($('q').value.trim().toLowerCase()));
 const s=$('sort').value;
 list.sort((a,b)=>s==='thin'?liq(a)-liq(b):s==='move'?Math.abs(b.price_change_percentage_24h||0)-Math.abs(a.price_change_percentage_24h||0):s==='mcap'?b.market_cap-a.market_cap:b.total_volume-a.total_volume);
@@ -299,7 +386,7 @@ const cnt={thin:0,workable:0,deep:0};data.forEach(c=>cnt[liqLabel(c)[0]]++);
 $('counts').innerHTML=`<b class="thin">${cnt.thin}</b> thin · <b class="ok">${cnt.workable}</b> workable · <b class="deep">${cnt.deep}</b> deep`;
 const tick=data.slice(0,14).map(c=>`<span><b>${esc(c.symbol.toUpperCase())}</b> ${fmt(c.current_price)} <span class="${(c.price_change_percentage_24h||0)>=0?'up':'down'}">${pct(c.price_change_percentage_24h)}</span></span>`).join('');$('ticker').innerHTML=tick+tick;
 document.querySelectorAll('tr[data-id]').forEach(tr=>{const pick=()=>{selected=data.find(c=>c.id===tr.dataset.id);$('sel').textContent=`${selected.name} (${selected.symbol.toUpperCase()})`;view();calc()};
-tr.onclick=pick;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}}})}
+tr.onclick=pick;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}}});drawMap(performance.now())}
 function renderStats(){const c=selected;const range=(c.high_24h&&c.low_24h)?`24h range <b>${fmt(c.low_24h)}–${fmt(c.high_24h)}</b>`:'';
 $('stats').innerHTML=`${c.market_cap_rank?`Rank <b>#${c.market_cap_rank}</b> · `:''}24h volume <b>${money(c.total_volume)}</b> · market cap <b>${money(c.market_cap)}</b>${range?' · '+range:''}${c.ath_change_percentage!=null?` · <b>${c.ath_change_percentage.toFixed(1)}%</b> from ATH`:''}${c.last_updated?`<br>CoinGecko updated ${new Date(c.last_updated).toLocaleTimeString()}`:''}`}
 function calc(){renderStats();const e=+$('equity').value,r=+$('risk').value,s=+$('stop').value,f=+$('fee').value,cap=+$('cap').value;
@@ -357,5 +444,5 @@ $('walletOut').textContent='Connected read-only: '+pk.slice(0,4)+'…'+pk.slice(
 }catch(e){$('walletOut').textContent='Wallet connection declined or balance read failed. Nothing was signed.'}};
 $('sel').textContent=`${selected.name} (${selected.symbol.toUpperCase()})`;
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.querySelectorAll('.panel,.ticket').forEach(el=>{el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();el.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');el.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%')})})}
-view();calc();renderLog();load();
+initMap();view();calc();renderLog();load();
 </script></body></html>
